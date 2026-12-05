@@ -1,0 +1,30 @@
+{
+  "scenario": "all",
+  "pcap": "captures\\demo.pcap",
+  "packet_count": 22455,
+  "start_time": 1700000000.0,
+  "end_time": 1700000092.9998636,
+  "attacks": [
+    {
+      "attack_type": "syn_burst",
+      "expected_rule": "D1",
+      "src_ip": "10.0.1.66",
+      "start_time": 1700000005.0,
+      "end_time": 1700000007.2
+    },
+    {
+      "attack_type": "port_scan",
+      "expected_rule": "D2",
+      "src_ip": "10.0.1.66",
+      "start_time": 1700000045.0,
+      "end_time": 1700000047.41
+    },
+    {
+      "attack_type": "heavy_transfer",
+      "expected_rule": "D3",
+      "src_ip": "10.0.1.66",
+      "start_time": 1700000090.0,
+      "end_time": 1700000093.0
+    }
+  ]
+}

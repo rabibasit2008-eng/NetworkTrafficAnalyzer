@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Flows · Network Traffic Analyzer{% endblock %}
+{% block content %}
+<h1>Network Flows</h1>
+
+<div class="card">
+  <form method="get" class="filters">
+    <div>
+      <label for="protocol">Protocol</label>
+      <select id="protocol" name="protocol">
+        <option value="">All</option>
+        {% for p in ["TCP", "UDP", "ICMP", "OTHER"] %}
+        <option value="{{ p }}" {% if filters.protocol == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="ip">Host IP</label>
+      <input id="ip" name="ip" value="{{ filters.ip }}" placeholder="e.g. 10.0.1.66">
+    </div>
+    <div>
+      <label for="state">TCP State</label>
+      <select id="state" name="state">
+        <option value="">All</option>
+        {% for st in ["SYN_SENT", "ESTABLISHED", "RESET", "CLOSED", "OTHER", "n/a"] %}
+        <option value="{{ st }}" {% if filters.state == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit">Filter</button>
+    </div>
+  </form>
+
+  {% if flows %}
+  <table>
+    <thead>
+      <tr>
+        <th>Protocol / Service</th>
+        <th>Initiator</th>
+        <th>Responder</th>
+        <th>State</th>
+        <th>Packets (Fwd/Rev)</th>
+        <th>Bytes</th>
+        <th>Duration (s)</th>
+        <th>Rate (pkt/s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in flows %}
+      <tr>
+        <td>
+          <strong>{{ f.protocol }}</strong>
+          {% if f.service %}<span class="badge status-RUNNING">{{ f.service }}</span>{% endif %}
+        </td>
+        <td class="mono">{{ f.initiator_ip }}{% if f.initiator_port is not none %}:{{ f.initiator_port }}{% endif %}</td>
+        <td class="mono">{{ f.responder_ip }}{% if f.responder_port is not none %}:{{ f.responder_port }}{% endif %}</td>
+        <td class="mono">{{ f.state }}</td>
+        <td class="mono">{{ f.packets_total }} ({{ f.packets_forward }}/{{ f.packets_reverse }})</td>
+        <td>{{ f.bytes_total | fmt_bytes }}</td>
+        <td class="mono">{{ "%.3f"|format(f.duration) }}</td>
+        <td class="mono">{{ "%.1f"|format(f.packets_total / f.duration if f.duration > 0.001 else f.packets_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No flows match the current filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

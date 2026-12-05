@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Alert #{{ alert.id }} · Network Traffic Analyzer{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('alerts_view') }}">&larr; Back to Alerts</a></p>
+<h1>Alert #{{ alert.id }} &middot; {{ alert.rule_id }} ({{ alert.alert_type }})</h1>
+
+<div class="card">
+  <h2>Explanation</h2>
+  <p style="font-size: 1.05rem;">{{ alert.explanation }}</p>
+  <p class="muted">
+    Status: <span class="badge status-{{ alert.status }}">{{ alert.status }}</span>
+    &nbsp;|&nbsp; Severity: <span class="badge sev-{{ alert.severity }}">{{ alert.severity }}</span>
+    &nbsp;|&nbsp; Source: <span class="mono">{{ alert.src_ip }}</span>
+    &nbsp;|&nbsp; Target: <span class="mono">{{ alert.dst_ip or "multiple" }}</span>
+  </p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="metric-label">Observed Value</div>
+    <div class="metric-value">{{ "%.1f"|format(alert.observed_value) }}</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Configured Limit</div>
+    <div class="metric-value">{{ "%.1f"|format(alert.limit_value) }}</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Total Counted Packets</div>
+    <div class="metric-value">{{ alert.total_packets }}</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Distinct Ports / Hosts</div>
+    <div class="metric-value">{{ alert.distinct_ports }} / {{ alert.distinct_hosts }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Timestamps</h2>
+  <table>
+    <tbody>
+      <tr><th>First Trigger (Packet Time)</th><td class="mono">{{ alert.timestamp | fmt_ts }}</td></tr>
+      <tr><th>Latest Event (Packet Time)</th><td class="mono">{{ alert.end_time | fmt_ts }}</td></tr>
+      <tr><th>Recorded (Wall Clock)</th><td class="mono">{{ alert.write_time | fmt_ts }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Packet Evidence (First {{ alert.evidence_packets | length }} Counted Packets)</h2>
+  {% if alert.evidence_packets %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Packet Time</th>
+        <th>Protocol</th>
+        <th>Source</th>
+        <th>Destination</th>
+        <th>TCP Flags</th>
+        <th>Size (B)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pkt in alert.evidence_packets %}
+      <tr>
+        <td class="mono">{{ pkt.seq + 1 }}</td>
+        <td class="mono">{{ pkt.timestamp | fmt_ts }}</td>
+        <td>{{ pkt.protocol }}</td>
+        <td class="mono">{{ pkt.src_ip }}{% if pkt.src_port is not none %}:{{ pkt.src_port }}{% endif %}</td>
+        <td class="mono">{{ pkt.dst_ip }}{% if pkt.dst_port is not none %}:{{ pkt.dst_port }}{% endif %}</td>
+        <td class="mono">{{ pkt.tcp_flags or "—" }}</td>
+        <td class="mono">{{ pkt.size }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No packet evidence rows stored for this alert.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Alerts · Network Traffic Analyzer{% endblock %}
+{% block content %}
+<h1>Alerts</h1>
+
+<div class="card">
+  <form method="get" class="filters">
+    <div>
+      <label for="rule_id">Rule</label>
+      <select id="rule_id" name="rule_id">
+        <option value="">All</option>
+        {% for r in ["D1", "D2", "D3"] %}
+        <option value="{{ r }}" {% if filters.rule_id == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All</option>
+        {% for s in ["OPEN", "CLOSED"] %}
+        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="src_ip">Source IP</label>
+      <input id="src_ip" name="src_ip" value="{{ filters.src_ip }}" placeholder="e.g. 10.0.1.66">
+    </div>
+    <div>
+      <button type="submit">Filter</button>
+    </div>
+  </form>
+
+  {% if alerts %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Rule</th>
+        <th>Status</th>
+        <th>Severity</th>
+        <th>Source IP</th>
+        <th>Targets</th>
+        <th>Observed / Limit</th>
+        <th>Counted Pkts</th>
+        <th>Ports / Hosts</th>
+        <th>Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in alerts %}
+      <tr>
+        <td class="mono"><a href="{{ url_for('alert_detail', alert_id=a.id) }}">#{{ a.id }}</a></td>
+        <td class="mono">{{ a.rule_id }}</td>
+        <td><span class="badge status-{{ a.status }}">{{ a.status }}</span></td>
+        <td><span class="badge sev-{{ a.severity }}">{{ a.severity }}</span></td>
+        <td class="mono">{{ a.src_ip }}</td>
+        <td class="mono">{{ a.dst_ip or "multiple" }}</td>
+        <td class="mono">{{ "%.1f"|format(a.observed_value) }} / {{ "%.1f"|format(a.limit_value) }}</td>
+        <td class="mono">{{ a.total_packets }}</td>
+        <td class="mono">{{ a.distinct_ports }}p / {{ a.distinct_hosts }}h</td>
+        <td><a href="{{ url_for('alert_detail', alert_id=a.id) }}">{{ a.summary }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No alerts match the current filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

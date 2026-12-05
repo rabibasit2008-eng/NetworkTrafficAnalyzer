@@ -1,0 +1,22 @@
+# Virtual environments
+venv/
+.venv/
+.venv-wsl/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Data and captures
+*.db
+*.sqlite
+*.sqlite3
+captures/*.pcap
+captures/*.pcapng
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
